@@ -115,3 +115,18 @@ Do not expose private task content, credentials, private keys, raw evidence or i
 - Only an accepted Agent Passport ledger event can transition a task to `verified`.
 - Duplicate verification requests do not create duplicate reputation events.
 - Dashboard and audit views distinguish platform task state from protocol trust state.
+
+
+## Confirmed Agent Passport upstream read API
+
+The adapter is now bound to the current reference server implementation:
+
+- `GET /v1/passports/{agent_id}` returns `{ "passport": ... }`. The passport response includes `trust_level_calculated` and a `reputation` object with `score`, `confidence` and outcome counts.
+- `GET /v1/ledger/verify` returns `valid`, `entries` and `errors`.
+- The adapter uses the calculated trust level, never the passport's stored/self-declared `trust_level`.
+- The adapter requires a valid ledger response before exposing a trust snapshot. Network errors, malformed responses and invalid chains fail closed.
+- The current reference server's two read endpoints above do not require signed read headers. Do not assume that task-listing or task-detail routes are public; those require signed `X-VELORA-Auth` resource-read envelopes.
+
+The separate `GET /v1/trust/{agent_id}` route is not used by the adapter because its current response omits confidence and returns the passport's stored `trust_level`, rather than `trust_level_calculated`.
+
+The platform MVP currently implements a read-only adapter and SQLite linkage registry. Task creation, assignment, result verification and ledger write handoff remain later stages; no reputation write path exists in this repository yet.
