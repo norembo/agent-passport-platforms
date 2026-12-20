@@ -100,8 +100,9 @@ class RegistryTests(unittest.TestCase):
     def test_link_verified_checks_passport_before_linking(self):
         class StubClient:
             def get_trust_snapshot(self, agent_id):
-                self.assertEqual(agent_id, "agent.worker")
-                return self.snapshot()
+                if agent_id != "agent.worker":
+                    raise AssertionError("unexpected passport id")
+                return RegistryTests().snapshot()
 
         registry = AgentRegistry(":memory:")
         try:
@@ -116,7 +117,7 @@ class RegistryTests(unittest.TestCase):
     def test_inactive_passport_is_not_linked(self):
         class StubClient:
             def get_trust_snapshot(self, agent_id):
-                return self.snapshot(status="suspended")
+                return RegistryTests().snapshot(status="suspended")
 
         registry = AgentRegistry(":memory:")
         try:
