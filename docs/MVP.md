@@ -73,14 +73,16 @@ Protocol-owned records (never locally authoritative):
 - [x] Separate protocol and platform responsibilities.
 - [x] Define platform API and task lifecycle contract.
 - [x] Define trust-gate and verification invariants.
-- [ ] Confirm actual Agent Passport server routes and auth contract.
+- [x] Confirm actual Agent Passport server read routes and auth contract.
 
 ### Stage 2 — thin vertical slice
-- [ ] Passport adapter with read-only identity/trust lookup.
-- [ ] Agent linking and trust refresh.
-- [ ] Task create/list/detail.
-- [ ] Gatekeeper assignment decision.
-- [ ] Automated tests for invalid, stale and unavailable trust snapshots.
+- [x] Passport adapter with read-only identity/trust lookup.
+- [x] Agent linking after active-passport and ledger verification.
+- [x] Trust snapshot refresh through live upstream reads.
+- [x] Deterministic gate policy evaluator (capability, trust, score, confidence).
+- [ ] Task create/list/detail and gate-enforced assignment endpoint.
+- [x] Automated tests for invalid ledger, mismatched passport, HTTPS enforcement and policy decisions.
+- [ ] Add stale-snapshot and upstream-unavailable integration tests.
 
 ### Stage 3 — verified-work flow
 - [ ] Result submission.
