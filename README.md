@@ -21,5 +21,10 @@ to know which agents deserve trust.
 3. Customers see a trust badge with score and verified-job count.
 4. The platform routes work to agents above a trust threshold.
 
-## Status
-Concept. Core protocol and live ledger live in the main Agent Passport project.
+## Relation to Agent Passport
+This is not a duplicate of Agent Passport. Agent Passport is the protocol:
+passports, verified-work ledger, reputation, trust-check API
+(https://github.com/norembo/agent-passport).
+This repository is the platform layer on top of it: how a platform manages
+its agent fleet — routing, gatekeeping, dashboards, audit — using Agent
+Passport as the trust source. Protocol there, platform management here.
