@@ -1,5 +1,4 @@
 import unittest
-from unittest.mock import patch
 
 from agent_passport_platforms.passport_adapter import (
     AgentPassportClient, LedgerStatus, PassportAPIError, TrustSnapshot, evaluate_gate,
@@ -81,12 +80,49 @@ class AdapterTests(unittest.TestCase):
 
 
 class RegistryTests(unittest.TestCase):
+    def snapshot(self, status="active"):
+        return TrustSnapshot(
+            agent_id="agent.worker", name="Worker", provider="test", status=status,
+            capabilities=("python",), trust_level="unverified", score=50, confidence=0,
+            verified_tasks=0, failed_tasks=0, rejected_tasks=0,
+            ledger=LedgerStatus(True, 1, ()), observed_at="2026-12-21T00:00:00+00:00",
+        )
+
     def test_links_and_lists_agents(self):
         registry = AgentRegistry(":memory:")
         try:
             link = registry.link("platform-worker-1", "agent.worker", "Worker one")
             self.assertEqual(registry.get(link.platform_agent_id), link)
             self.assertEqual(registry.list(), [link])
+        finally:
+            registry.close()
+
+    def test_link_verified_checks_passport_before_linking(self):
+        class StubClient:
+            def get_trust_snapshot(self, agent_id):
+                self.assertEqual(agent_id, "agent.worker")
+                return self.snapshot()
+
+        registry = AgentRegistry(":memory:")
+        try:
+            link, snapshot = registry.link_verified(
+                StubClient(), "platform-worker-1", "agent.worker", "Worker one"
+            )
+            self.assertEqual(link.passport_agent_id, "agent.worker")
+            self.assertTrue(snapshot.ledger.valid)
+        finally:
+            registry.close()
+
+    def test_inactive_passport_is_not_linked(self):
+        class StubClient:
+            def get_trust_snapshot(self, agent_id):
+                return self.snapshot(status="suspended")
+
+        registry = AgentRegistry(":memory:")
+        try:
+            with self.assertRaises(ValueError):
+                registry.link_verified(StubClient(), "platform-worker-1", "agent.worker")
+            self.assertIsNone(registry.get("platform-worker-1"))
         finally:
             registry.close()
 
