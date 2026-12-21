@@ -28,3 +28,6 @@ passports, verified-work ledger, reputation, trust-check API
 This repository is the platform layer on top of it: how a platform manages
 its agent fleet — routing, gatekeeping, dashboards, audit — using Agent
 Passport as the trust source. Protocol there, platform management here.
+
+Contact: thinker-holdups-6n@icloud.com
+Ecosystem: https://github.com/norembo/agent-passport/blob/main/docs/ECOSYSTEM.md
