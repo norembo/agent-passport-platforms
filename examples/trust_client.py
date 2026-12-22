@@ -1,6 +1,6 @@
 """Shared live trust client for ecosystem layers."""
 import json, urllib.request
-BASE = "https://passport.fixa.lt"
+BASE = "https://agentpassport.lt"
 def trust(agent_id, min_score=0):
     with urllib.request.urlopen(f"{BASE}/v1/trust/{agent_id}?min_score={min_score}", timeout=15) as r:
         return json.loads(r.read().decode())
