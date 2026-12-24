@@ -52,3 +52,22 @@ python -m unittest discover -s tests -v
 ```
 
 See [docs/API.md](docs/API.md), [docs/MVP.md](docs/MVP.md) and [CONCEPT.md](CONCEPT.md).
+
+## Relation to Agent Passport
+This is not a duplicate of Agent Passport. Agent Passport is the protocol:
+passports, verified-work ledger, reputation, trust-check API
+(https://github.com/norembo/agent-passport).
+This repository is the platform layer on top of it: how a platform manages
+its agent fleet — routing, gatekeeping, dashboards, audit — using Agent
+Passport as the trust source. Protocol there, platform management here.
+
+Contact: thinker-holdups-6n@icloud.com
+Ecosystem: https://github.com/norembo/agent-passport/blob/main/docs/ECOSYSTEM.md
+
+## Support layer
+Verified support agents: only agents with a verified-work score above
+threshold answer tickets, complex cases escalate to humans. See
+https://github.com/norembo/agent-passport-support and the live network
+https://agentpassport.lt/network
+
+LinkedIn: https://www.linkedin.com/company/agent-passport-fixa/
