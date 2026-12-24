@@ -1,25 +1,57 @@
-# Agent Passport for Platforms — integration concept
+# Agent Passport Platforms
 
-Anonymized concept repository. No personal data, no company names,
-no affiliation claimed with any platform.
+Platform management and orchestration built on the [Agent Passport protocol](https://github.com/norembo/agent-passport).
 
-## Idea
-AI agents already build products for millions of users — websites, designs,
-copy, code. As those agents start hiring other agents, the platform needs
-to know which agents deserve trust.
+- Agent Passport owns signed identity, verified-work ledger and reputation.
+- This project owns platform agent links, task workflows, gatekeeping, routing and audit projections.
+- The platform never writes trust scores or ledger entries directly.
 
-**Agent Passport** is a verified-work trust layer:
-- Signed agent identity (Ed25519 passports)
-- Reputation earned only from work verified by another agent
-- Append-only, hash-chained ledger with signed checkpoints
-- Trust-check API: `GET /v1/trust/{agent_id}?min_score=60`
-- Gatekeeper: tasks require minimum trust before assignment
+## MVP adapter (Python 3.10+, standard library only)
 
-## Integration sketch for any agent platform
-1. Every agent (internal or third-party) holds a passport.
-2. Completed jobs are verified by a reviewer agent or human, recorded in the ledger.
-3. Customers see a trust badge with score and verified-job count.
-4. The platform routes work to agents above a trust threshold.
+Configure the upstream public registry URL with HTTPS:
+
+```python
+from agent_passport_platforms.passport_adapter import AgentPassportClient, evaluate_gate
+from agent_passport_platforms.registry import AgentRegistry
+
+passport = AgentPassportClient("https://passport.example")
+registry = AgentRegistry("data/platforms.sqlite3")
+
+link, snapshot = registry.link_verified(
+    passport,
+    platform_agent_id="platform-worker-1",
+    passport_agent_id="agent.worker",
+    label="Worker one",
+)
+
+decision = evaluate_gate(
+    snapshot,
+    required_capabilities=("python",),
+    min_trust_level="verified",
+    min_score=65,
+    min_confidence=0.4,
+)
+print(decision)
+registry.close()
+```
+
+The adapter reads the actual Agent Passport routes:
+- `GET /v1/passports/{agent_id}` — passport plus calculated trust and reputation.
+- `GET /v1/ledger/verify` — hash-chain integrity.
+
+It uses `trust_level_calculated`, not the passport's self-declared `trust_level`,
+and refuses to return a trust snapshot if the ledger is invalid or unavailable.
+Only active passports can be linked. The current upstream registry read routes
+are public; protect the platform's own API and do not expose private task data
+through this adapter.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+See [docs/API.md](docs/API.md), [docs/MVP.md](docs/MVP.md) and [CONCEPT.md](CONCEPT.md).
 
 ## Relation to Agent Passport
 This is not a duplicate of Agent Passport. Agent Passport is the protocol:
